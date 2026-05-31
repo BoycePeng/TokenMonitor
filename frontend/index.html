@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html class="dark" lang="zh-CN">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>Token Monitor - Enterprise Edition</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "on-secondary-fixed": "#0d1c2f", "on-primary-container": "#00302b", "surface-container-low": "#141b2b",
+            "on-tertiary-fixed-variant": "#773215", "on-surface": "#dce2f7", "secondary-fixed-dim": "#b9c7e0",
+            "error-container": "#93000a", "surface": "#0c1322", "primary-container": "#29a195",
+            "surface-container-highest": "#2e3545", "tertiary-container": "#d27956", "on-error-container": "#ffdad6",
+            "on-secondary": "#233144", "error": "#ffb4ab", "tertiary": "#ffb59a",
+            "on-secondary-fixed-variant": "#3a485c", "on-tertiary": "#591c02", "on-surface-variant": "#bcc9c6",
+            "inverse-primary": "#006a61", "on-secondary-container": "#abb9d2", "on-tertiary-fixed": "#370e00",
+            "primary": "#6bd8cb", "secondary-container": "#3c4a5e", "on-primary": "#003732",
+            "surface-container": "#191f2f", "on-primary-fixed": "#00201d", "surface-container-high": "#232a3a",
+            "surface-container-lowest": "#070e1d", "inverse-on-surface": "#293040", "surface-bright": "#323949",
+            "secondary-fixed": "#d5e3fd", "on-background": "#dce2f7", "outline-variant": "#3d4947",
+            "on-primary-fixed-variant": "#005049", "tertiary-fixed": "#ffdbce", "tertiary-fixed-dim": "#ffb59a",
+            "secondary": "#b9c7e0", "surface-dim": "#0c1322", "surface-variant": "#2e3545",
+            "primary-fixed-dim": "#6bd8cb", "on-error": "#690005", "on-tertiary-container": "#4f1700",
+            "primary-fixed": "#89f5e7", "inverse-surface": "#dce2f7", "surface-tint": "#6bd8cb",
+            "outline": "#879391", "background": "#0c1322"
+          },
+          borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" },
+          spacing: { "gutter": "24px", "xl": "32px", "sm": "8px", "unit": "4px", "margin-page": "32px", "md": "16px", "lg": "24px", "xs": "4px" },
+          fontFamily: { "label-md": ["Inter"], "mono-data": ["JetBrains Mono"], "display-lg": ["Inter"], "body-lg": ["Inter"], "body-md": ["Inter"], "headline-md": ["Inter"], "headline-sm": ["Inter"] },
+          fontSize: {
+            "label-md": ["12px", { lineHeight: "16px", letterSpacing: "0.01em", fontWeight: "500" }],
+            "mono-data": ["13px", { lineHeight: "18px", fontWeight: "400" }],
+            "display-lg": ["32px", { lineHeight: "40px", letterSpacing: "-0.02em", fontWeight: "600" }],
+            "body-lg": ["16px", { lineHeight: "24px", fontWeight: "400" }],
+            "body-md": ["14px", { lineHeight: "20px", fontWeight: "400" }],
+            "headline-md": ["24px", { lineHeight: "32px", letterSpacing: "-0.01em", fontWeight: "600" }],
+            "headline-sm": ["20px", { lineHeight: "28px", fontWeight: "600" }]
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+    .hidden { display: none !important; }
+    .page { display: none; }
+    .page.active { display: block; }
+    .nav-item.active { background: #2e3545; color: #6bd8cb; border-right: 2px solid #6bd8cb; }
+    .nav-item { transition: background 0.15s, color 0.15s; }
+    .nav-item:hover { background: #2e3545; }
+    /* Flip card */
+    .flip-card { perspective: 1000px; height: 220px; cursor: pointer; }
+    .flip-card-inner { position: relative; width: 100%; height: 100%; transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1); transform-style: preserve-3d; }
+    .flip-card.flipped .flip-card-inner { transform: rotateY(180deg); }
+    .flip-card-front, .flip-card-back { position: absolute; inset: 0; backface-visibility: hidden; border-radius: 0.5rem; padding: 20px; display: flex; flex-direction: column; }
+    .flip-card-back { transform: rotateY(180deg); }
+    .flip-action-btn { background: none; border: 1px solid #3d4947; color: #dce2f7; padding: 6px 14px; border-radius: 0.25rem; cursor: pointer; font-size: 0.8rem; display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; transition: background 0.15s; }
+    .flip-action-btn:hover { background: #2e3545; }
+    /* Browser */
+    .browser-canvas { display: block; width: 100%; cursor: crosshair; }
+    .browser-canvas-overlay { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(0,0,0,0.5); backdrop-filter: blur(4px); }
+    .browser-canvas-overlay.hidden { display: none; }
+    .browser-tab.active { background: #191f2f; color: #dce2f7; }
+    .browser-tab-pane { display: none; }
+    .browser-tab-pane.active { display: block; }
+    .inner-page-tab.active { background: #232a3a; color: #dce2f7; }
+    /* Spinner */
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spinner { width: 32px; height: 32px; border: 3px solid #3d4947; border-top-color: #6bd8cb; border-radius: 50%; animation: spin 0.8s linear infinite; }
+    /* Modal */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; z-index: 500; }
+    /* Badge */
+    .badge-valid { background: rgba(107, 216, 203, 0.1); color: #6bd8cb; padding: 3px 10px; border-radius: 9999px; font-size: 0.75rem; font-weight: 500; }
+    .badge-expired { background: rgba(255, 180, 171, 0.1); color: #ffb4ab; padding: 3px 10px; border-radius: 9999px; font-size: 0.75rem; font-weight: 500; }
+    /* Step */
+    /* Step styles removed (login overlay deleted) */
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
+    /* Usage bar */
+    .usage-bar { display: inline-block; width: 100px; height: 6px; background: #2e3545; border-radius: 3px; overflow: hidden; vertical-align: middle; }
+    .usage-bar-fill { display: block; height: 100%; border-radius: 3px; }
+    /* GLM account */
+    .glm-account-item { padding: 12px; background: #232a3a; border: 1px solid #3d4947; border-radius: 0.5rem; margin-bottom: 8px; }
+    .acc-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    .acc-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .acc-fields .full { grid-column: 1 / -1; }
+    .acc-field label { display: block; font-size: 0.75rem; color: #bcc9c6; margin-bottom: 4px; }
+    .acc-field input { width: 100%; padding: 6px 10px; background: #191f2f; border: 1px solid #3d4947; border-radius: 0.25rem; color: #dce2f7; font-size: 0.85rem; }
+    .acc-field input:focus { outline: none; border-color: #6bd8cb; }
+    .acc-remove { background: none; border: none; color: #ffb4ab; cursor: pointer; font-size: 1.2rem; }
+    :root { --accent: #6bd8cb; --warning: #ffc857; --danger: #ffb4ab; }
+    /* Status breathing dots */
+    @keyframes breathe-green { 0%,100%{ box-shadow: 0 0 0 0 rgba(107,216,203,0.6); } 50%{ box-shadow: 0 0 0 5px rgba(107,216,203,0); } }
+    @keyframes breathe-yellow { 0%,100%{ box-shadow: 0 0 0 0 rgba(255,200,87,0.6); } 50%{ box-shadow: 0 0 0 5px rgba(255,200,87,0); } }
+    @keyframes breathe-red { 0%,100%{ box-shadow: 0 0 0 0 rgba(255,180,171,0.6); } 50%{ box-shadow: 0 0 0 5px rgba(255,180,171,0); } }
+    .status-dot-ok { background: #6bd8cb; animation: breathe-green 2s ease-in-out infinite; }
+    .status-dot-updating { background: #ffc857; animation: breathe-yellow 1.2s ease-in-out infinite; }
+    .status-dot-error { background: #ffb4ab; animation: breathe-red 2s ease-in-out infinite; }
+    .status-dot-none { background: #52525b; animation: none; }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body-md min-h-screen overflow-x-hidden antialiased">
+
+<!-- LOGIN OVERLAY removed - direct dashboard access -->
+
+<!-- ==================== APP SHELL ==================== -->
+<div id="app-shell" class="hidden">
+
+  <!-- SideNavBar -->
+  <nav class="fixed left-0 top-0 h-full w-[280px] bg-surface-container-low border-r border-outline-variant flex flex-col py-lg px-md z-50">
+    <div class="mb-xl flex items-center gap-md">
+      <div class="w-10 h-10 rounded bg-primary-container flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-on-primary-container" style="font-variation-settings: 'FILL' 1;">monitoring</span>
+      </div>
+      <div>
+        <h1 class="text-headline-sm font-headline-sm font-bold text-primary">Token Monitor</h1>
+        <p class="text-label-md font-label-md text-on-surface-variant">Enterprise Edition</p>
+      </div>
+    </div>
+    <ul class="flex flex-col gap-unit flex-1">
+      <li><a class="nav-item active flex items-center gap-md px-md py-sm rounded text-label-md font-label-md cursor-pointer" data-page="dashboard"><span class="material-symbols-outlined">dashboard</span><span>仪表盘</span></a></li>
+      <li><a class="nav-item flex items-center gap-md px-md py-sm rounded text-label-md font-label-md text-on-surface-variant cursor-pointer" data-page="platform"><span class="material-symbols-outlined">admin_panel_settings</span><span>平台管理</span></a></li>
+      <li><a class="nav-item flex items-center gap-md px-md py-sm rounded text-label-md font-label-md text-on-surface-variant cursor-pointer" data-page="history"><span class="material-symbols-outlined">history_edu</span><span>采集记录</span></a></li>
+      <li><a class="nav-item flex items-center gap-md px-md py-sm rounded text-label-md font-label-md text-on-surface-variant cursor-pointer" data-page="members"><span class="material-symbols-outlined">group</span><span>成员用量</span></a></li>
+      <li><a class="nav-item flex items-center gap-md px-md py-sm rounded text-label-md font-label-md text-on-surface-variant cursor-pointer" data-page="settings"><span class="material-symbols-outlined">settings</span><span>系统设置</span></a></li>
+    </ul>
+    <ul class="flex flex-col gap-unit mt-auto pt-lg border-t border-outline-variant">
+      <li>
+        <div class="flex items-center gap-sm px-md py-sm">
+          <span class="w-2 h-2 rounded-full bg-primary"></span>
+          <span class="text-label-md font-label-md text-on-surface-variant">状态: <span id="sidebar-status">运行中</span></span>
+        </div>
+      </li>
+      <li><button id="btn-logout" class="w-full px-md py-sm text-label-md font-label-md text-error hover:bg-surface-container-highest rounded transition-colors cursor-pointer bg-transparent border-none text-left flex items-center gap-md"><span class="material-symbols-outlined">logout</span>退出登录</button></li>
+    </ul>
+  </nav>
+
+  <!-- TopNavBar -->
+  <header class="fixed top-0 ml-[280px] w-[calc(100%-280px)] h-16 bg-surface border-b border-outline-variant flex justify-between items-center px-lg z-40">
+    <div class="text-headline-sm font-headline-sm font-bold text-on-surface flex items-center gap-sm">
+      <span id="enterprise-name">Token Monitor</span>
+    </div>
+    <div class="flex items-center gap-lg">
+      <span class="text-label-md font-label-md text-on-surface-variant">最后同步: <span id="last-capture">--</span></span>
+      <span class="text-label-md font-label-md text-on-surface-variant">自动采集: <span id="countdown">15</span>s</span>
+      <div class="flex items-center gap-sm">
+        <button id="btn-capture" class="px-md py-sm text-label-md font-label-md bg-transparent border border-outline-variant text-on-surface hover:bg-surface-container-highest transition-colors rounded flex items-center gap-unit cursor-pointer">
+          <span class="material-symbols-outlined text-[16px]">sync</span> 立即采集
+        </button>
+      </div>
+      <div class="flex items-center gap-sm border-l border-outline-variant pl-lg">
+        <button class="text-on-surface-variant hover:text-primary transition-colors flex items-center justify-center cursor-pointer bg-transparent border-none">
+          <span class="material-symbols-outlined">notifications</span>
+        </button>
+        <button class="text-on-surface-variant hover:text-primary transition-colors flex items-center justify-center cursor-pointer bg-transparent border-none">
+          <span class="material-symbols-outlined">account_circle</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Canvas -->
+  <main class="ml-[280px] mt-16 pt-lg px-lg pb-16 min-h-[calc(100vh-64px)]">
+    <div class="max-w-[1440px] mx-auto flex flex-col gap-lg">
+
+      <!-- ==================== DASHBOARD PAGE ==================== -->
+      <div id="page-dashboard" class="page active">
+        <!-- Active Platform Cards -->
+        <section>
+          <h2 class="text-headline-sm font-headline-sm text-on-surface mb-md">活跃平台</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-lg">
+            <!-- CodeBuddy -->
+            <div class="bg-surface-container rounded-lg border border-outline-variant p-lg flex flex-col gap-md">
+              <div class="flex justify-between items-center border-b border-outline-variant pb-sm">
+                <div class="flex items-center gap-sm">
+                  <div id="cb-dot" class="w-2 h-2 rounded-full status-dot-none"></div>
+                  <h3 class="text-body-lg font-body-lg font-semibold text-on-surface">CodeBuddy</h3>
+                </div>
+                <span id="cb-status-badge" class="px-sm py-xs bg-primary-container/15 text-primary text-label-md font-label-md rounded">--</span>
+              </div>
+              <div class="flex flex-col gap-sm flex-1">
+                <div class="flex flex-col gap-unit">
+                  <div class="flex justify-between text-label-md font-label-md">
+                    <span class="text-on-surface-variant">月度配额</span>
+                    <span id="cb-quota-pct" class="text-on-surface font-mono-data">--</span>
+                  </div>
+                  <div class="w-full bg-surface-bright rounded-full h-1.5"><div id="cb-quota-bar" class="bg-primary h-1.5 rounded-full transition-all duration-500" style="width:0%"></div></div>
+                </div>
+                <div class="flex flex-col gap-unit">
+                  <div class="flex justify-between text-label-md font-label-md">
+                    <span class="text-on-surface-variant">剩余配额</span>
+                    <span id="cb-remaining" class="text-on-surface font-mono-data">--</span>
+                  </div>
+                  <div class="w-full bg-surface-bright rounded-full h-1.5"><div id="cb-remaining-bar" class="bg-primary h-1.5 rounded-full transition-all duration-500" style="width:0%"></div></div>
+                </div>
+                <div class="flex justify-between text-label-md font-label-md">
+                  <span class="text-on-surface-variant">加速包剩余</span>
+                  <span id="cb-boost-pct" class="text-on-surface font-mono-data">--</span>
+                </div>
+              </div>
+              <div class="text-label-md font-label-md text-on-surface-variant mt-auto pt-sm border-t border-outline-variant/50 flex justify-between"><span>过期: <span id="cb-expire">--</span></span><span>采集: <span id="cb-last-capture">--</span></span></div>
+            </div>
+            <!-- GLM Coding Plan -->
+            <div class="bg-surface-container rounded-lg border border-outline-variant p-lg flex flex-col gap-md">
+              <div class="flex justify-between items-center border-b border-outline-variant pb-sm">
+                <div class="flex items-center gap-sm">
+                  <div id="glm-dot" class="w-2 h-2 rounded-full status-dot-none"></div>
+                  <h3 class="text-body-lg font-body-lg font-semibold text-on-surface">GLM Coding Plan</h3>
+                </div>
+                <span id="glm-status-badge" class="px-sm py-xs bg-primary-container/15 text-primary text-label-md font-label-md rounded">--</span>
+              </div>
+              <div class="flex flex-col gap-sm flex-1">
+                <div class="flex flex-col gap-unit">
+                  <div class="flex justify-between text-label-md font-label-md">
+                    <span class="text-on-surface-variant">5小时额度 <span id="glm-5h-reset" class="text-outline ml-1"></span></span>
+                    <span id="glm-5h-pct" class="text-on-surface font-mono-data">--</span>
+                  </div>
+                  <div class="w-full bg-surface-bright rounded-full h-1.5"><div id="glm-5h-bar" class="bg-primary h-1.5 rounded-full transition-all duration-500" style="width:0%"></div></div>
+                </div>
+                <div class="flex flex-col gap-unit">
+                  <div class="flex justify-between text-label-md font-label-md">
+                    <span class="text-on-surface-variant">周额度 <span id="glm-week-reset" class="text-outline ml-1"></span></span>
+                    <span id="glm-week-pct" class="text-on-surface font-mono-data">--</span>
+                  </div>
+                  <div class="w-full bg-surface-bright rounded-full h-1.5"><div id="glm-week-bar" class="bg-primary h-1.5 rounded-full transition-all duration-500" style="width:0%"></div></div>
+                </div>
+                <div class="flex flex-col gap-unit">
+                  <div class="flex justify-between text-label-md font-label-md">
+                    <span class="text-on-surface-variant">MCP月用量 <span id="glm-mcp-reset" class="text-outline ml-1"></span></span>
+                    <span id="glm-mcp-pct" class="text-on-surface font-mono-data">--</span>
+                  </div>
+                  <div class="w-full bg-surface-bright rounded-full h-1.5"><div id="glm-mcp-bar" class="bg-primary h-1.5 rounded-full transition-all duration-500" style="width:0%"></div></div>
+                </div>
+              </div>
+              <div class="text-label-md font-label-md text-on-surface-variant mt-auto pt-sm border-t border-outline-variant/50">最近采集: <span id="glm-last-capture">--</span></div>
+            </div>
+            <!-- Bailian Coding Plan -->
+            <div class="bg-surface-container rounded-lg border border-outline-variant p-lg flex flex-col gap-md">
+              <div class="flex justify-between items-center border-b border-outline-variant pb-sm">
+                <div class="flex items-center gap-sm">
+                  <div id="bl-cp-dot" class="w-2 h-2 rounded-full status-dot-none"></div>
+                  <h3 class="text-body-lg font-body-lg font-semibold text-on-surface">百炼 Coding Plan</h3>
+                </div>
+                <span id="bl-cp-status-badge" class="px-sm py-xs bg-primary-container/15 text-primary text-label-md font-label-md rounded">--</span>
+              </div>
+              <div class="flex flex-col gap-sm flex-1">
+                <div class="flex flex-col gap-unit">
+                  <div class="flex justify-between text-label-md font-label-md">
+                    <span class="text-on-surface-variant">5小时额度 <span id="bl-5h-reset" class="text-outline ml-1"></span></span>
+                    <span id="bl-5h-pct" class="text-on-surface font-mono-data">--</span>
+                  </div>
+                  <div class="w-full bg-surface-bright rounded-full h-1.5"><div id="bl-5h-bar" class="bg-primary h-1.5 rounded-full transition-all duration-500" style="width:0%"></div></div>
+                </div>
+                <div class="flex flex-col gap-unit">
+                  <div class="flex justify-between text-label-md font-label-md">
+                    <span class="text-on-surface-variant">周额度 <span id="bl-week-reset" class="text-outline ml-1"></span></span>
+                    <span id="bl-week-pct" class="text-on-surface font-mono-data">--</span>
+                  </div>
+                  <div class="w-full bg-surface-bright rounded-full h-1.5"><div id="bl-week-bar" class="bg-primary h-1.5 rounded-full transition-all duration-500" style="width:0%"></div></div>
+                </div>
+                <div class="flex flex-col gap-unit">
+                  <div class="flex justify-between text-label-md font-label-md">
+                    <span class="text-on-surface-variant">MCP月用量 <span id="bl-month-reset" class="text-outline ml-1"></span></span>
+                    <span id="bl-month-pct" class="text-on-surface font-mono-data">--</span>
+                  </div>
+                  <div class="w-full bg-surface-bright rounded-full h-1.5"><div id="bl-month-bar" class="bg-primary h-1.5 rounded-full transition-all duration-500" style="width:0%"></div></div>
+                </div>
+              </div>
+              <div class="text-label-md font-label-md text-on-surface-variant mt-auto pt-sm border-t border-outline-variant/50 flex justify-between"><span>过期: <span id="bl-cp-expire">--</span></span><span>采集: <span id="bl-cp-last">--</span></span></div>
+            </div>
+            <!-- Bailian Token Plan -->
+            <div class="bg-surface-container rounded-lg border border-outline-variant p-lg flex flex-col gap-md">
+              <div class="flex justify-between items-center border-b border-outline-variant pb-sm">
+                <div class="flex items-center gap-sm">
+                  <div id="bl-tp-dot" class="w-2 h-2 rounded-full status-dot-none"></div>
+                  <h3 class="text-body-lg font-body-lg font-semibold text-on-surface">百炼 Token Plan</h3>
+                </div>
+                <span id="bl-tp-status-badge" class="px-sm py-xs bg-primary-container/15 text-primary text-label-md font-label-md rounded">--</span>
+              </div>
+              <div class="flex flex-col gap-sm flex-1">
+                <div class="flex justify-between items-center bg-surface-container-highest p-sm rounded">
+                  <div class="flex flex-col">
+                    <span class="text-label-md font-label-md text-on-surface-variant text-[10px]">总额度</span>
+                    <span id="bl-tp-total" class="font-mono-data text-mono-data text-on-surface">--</span>
+                  </div>
+                  <div class="h-6 w-px bg-outline-variant"></div>
+                  <div class="flex flex-col items-end">
+                    <span class="text-label-md font-label-md text-on-surface-variant text-[10px]">剩余额度</span>
+                    <span id="bl-tp-surplus" class="font-mono-data text-mono-data text-primary">--</span>
+                  </div>
+                </div>
+                <div class="flex flex-col gap-unit">
+                  <div class="flex justify-between text-label-md font-label-md">
+                    <span class="text-on-surface-variant">已用比例</span>
+                    <span id="bl-tp-used-pct" class="text-on-surface font-mono-data">--</span>
+                  </div>
+                  <div class="w-full bg-surface-bright rounded-full h-1.5"><div id="bl-tp-bar" class="bg-primary h-1.5 rounded-full transition-all duration-500" style="width:0%"></div></div>
+                </div>
+              </div>
+              <div class="text-label-md font-label-md text-on-surface-variant mt-auto pt-sm border-t border-outline-variant/50">最近采集: <span id="bl-tp-last">--</span></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Unconfigured Platforms -->
+        <section class="bg-surface-container rounded-lg border border-outline-variant p-md">
+          <h2 class="text-label-md font-label-md text-on-surface-variant mb-sm uppercase tracking-wider">未配置平台</h2>
+          <div class="flex gap-md">
+            <div class="flex items-center gap-sm px-md py-sm bg-surface-bright rounded border border-outline-variant opacity-60">
+              <span class="material-symbols-outlined text-on-surface-variant text-[18px]">code</span>
+              <span class="text-body-md font-body-md text-on-surface-variant">Cursor</span>
+            </div>
+            <div class="flex items-center gap-sm px-md py-sm bg-surface-bright rounded border border-outline-variant opacity-60">
+              <span class="material-symbols-outlined text-on-surface-variant text-[18px]">integration_instructions</span>
+              <span class="text-body-md font-body-md text-on-surface-variant">GitHub Copilot</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Recent Capture Logs -->
+        <section class="bg-surface-container rounded-lg border border-outline-variant p-lg flex flex-col">
+          <h2 class="text-headline-sm font-headline-sm text-on-surface mb-md">最近采集日志</h2>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-outline-variant">
+                  <th class="py-sm px-sm text-label-md font-label-md text-on-surface-variant font-normal w-1/4">时间</th>
+                  <th class="py-sm px-sm text-label-md font-label-md text-on-surface-variant font-normal w-2/4">平台</th>
+                  <th class="py-sm px-sm text-label-md font-label-md text-on-surface-variant font-normal w-1/4">状态</th>
+                </tr>
+              </thead>
+              <tbody id="logs-tbody" class="font-mono-data text-mono-data">
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div><!-- end page-dashboard -->
+
+      <!-- ==================== PLATFORM MANAGEMENT PAGE ==================== -->
+      <div id="page-platform" class="page">
+        <h2 class="text-headline-sm font-headline-sm text-on-surface mb-md">平台管理</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-lg">
+          <!-- CodeBuddy Flip Card -->
+          <div class="flip-card" data-provider="codebuddy">
+            <div class="flip-card-inner">
+              <div class="flip-card-front bg-surface-container border border-outline-variant">
+                <div class="flex items-center gap-sm mb-md">
+                  <div class="w-9 h-9 rounded bg-primary-container flex items-center justify-center">
+                    <span class="material-symbols-outlined text-on-primary-container text-[18px]">code</span>
+                  </div>
+                  <div>
+                    <div class="font-semibold text-body-lg text-on-surface">CodeBuddy</div>
+                    <div class="flex items-center gap-xs text-label-md text-on-surface-variant">
+                      <span id="flip-dot-codebuddy" class="w-2 h-2 rounded-full bg-outline-variant"></span>
+                      <span id="flip-status-text-codebuddy">未启动</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="flex-1 flex flex-col gap-xs text-label-md">
+                  <div class="flex justify-between"><span class="text-on-surface-variant">浏览器</span><span id="flip-browser-codebuddy" class="text-on-surface font-mono-data">--</span></div>
+                  <div class="flex justify-between"><span class="text-on-surface-variant">最近活动</span><span id="flip-activity-codebuddy" class="text-on-surface font-mono-data">--</span></div>
+                  <div class="flex justify-between"><span class="text-on-surface-variant">运行时长</span><span id="flip-uptime-codebuddy" class="text-on-surface font-mono-data">--</span></div>
+                </div>
+                <div class="text-label-md text-outline-variant text-center mt-auto">点击翻转查看操作</div>
+              </div>
+              <div class="flip-card-back bg-surface-container border border-outline-variant">
+                <div class="font-semibold text-on-surface mb-md">CodeBuddy 操作</div>
+                <div class="flex-1 flex flex-col gap-sm">
+                  <button class="flip-action-btn" data-action="launch" data-provider="codebuddy"><span class="material-symbols-outlined text-[16px]">rocket_launch</span> 启动浏览器</button>
+                  <button class="flip-action-btn" data-action="open-viewer" data-provider="codebuddy"><span class="material-symbols-outlined text-[16px]">visibility</span> 查看画面</button>
+                  <button class="flip-action-btn" data-action="capture" data-provider="codebuddy"><span class="material-symbols-outlined text-[16px]">photo_camera</span> 立即采集</button>
+                  <button class="flip-action-btn" data-action="close" data-provider="codebuddy"><span class="material-symbols-outlined text-[16px]">close</span> 关闭浏览器</button>
+                </div>
+                <div class="text-label-md text-outline-variant text-center mt-auto">点击翻转返回</div>
+              </div>
+            </div>
+          </div>
+          <!-- GLM Flip Card -->
+          <div class="flip-card" data-provider="glm">
+            <div class="flip-card-inner">
+              <div class="flip-card-front bg-surface-container border border-outline-variant">
+                <div class="flex items-center gap-sm mb-md">
+                  <div class="w-9 h-9 rounded bg-tertiary-container flex items-center justify-center">
+                    <span class="material-symbols-outlined text-on-tertiary text-[18px]">smart_toy</span>
+                  </div>
+                  <div>
+                    <div class="font-semibold text-body-lg text-on-surface">GLM</div>
+                    <div class="flex items-center gap-xs text-label-md text-on-surface-variant">
+                      <span id="flip-dot-glm" class="w-2 h-2 rounded-full bg-outline-variant"></span>
+                      <span id="flip-status-text-glm">未启动</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="flex-1 flex flex-col gap-xs text-label-md">
+                  <div class="flex justify-between"><span class="text-on-surface-variant">Token 用量</span><span id="flip-token-glm" class="text-on-surface font-mono-data">--</span></div>
+                  <div class="flex justify-between"><span class="text-on-surface-variant">MCP 用量</span><span id="flip-mcp-glm" class="text-on-surface font-mono-data">--</span></div>
+                  <div class="flex justify-between"><span class="text-on-surface-variant">最近活动</span><span id="flip-activity-glm" class="text-on-surface font-mono-data">--</span></div>
+                </div>
+                <div class="text-label-md text-outline-variant text-center mt-auto">点击翻转查看操作</div>
+              </div>
+              <div class="flip-card-back bg-surface-container border border-outline-variant">
+                <div class="font-semibold text-on-surface mb-md">GLM 操作</div>
+                <div class="flex-1 flex flex-col gap-sm">
+                  <button class="flip-action-btn" data-action="launch" data-provider="glm"><span class="material-symbols-outlined text-[16px]">rocket_launch</span> 启动浏览器</button>
+                  <button class="flip-action-btn" data-action="open-viewer" data-provider="glm"><span class="material-symbols-outlined text-[16px]">visibility</span> 查看画面</button>
+                  <button class="flip-action-btn" data-action="capture" data-provider="glm"><span class="material-symbols-outlined text-[16px]">photo_camera</span> 立即采集</button>
+                  <button class="flip-action-btn" data-action="config" data-provider="glm"><span class="material-symbols-outlined text-[16px]">settings</span> 配置账号</button>
+                  <button class="flip-action-btn" data-action="close" data-provider="glm"><span class="material-symbols-outlined text-[16px]">close</span> 关闭浏览器</button>
+                </div>
+                <div class="text-label-md text-outline-variant text-center mt-auto">点击翻转返回</div>
+              </div>
+            </div>
+          </div>
+          <!-- Bailian Flip Card -->
+          <div class="flip-card" data-provider="bailian">
+            <div class="flip-card-inner">
+              <div class="flip-card-front bg-surface-container border border-outline-variant">
+                <div class="flex items-center gap-sm mb-md">
+                  <div class="w-9 h-9 rounded bg-secondary-container flex items-center justify-center">
+                    <span class="material-symbols-outlined text-on-secondary text-[18px]">cloud</span>
+                  </div>
+                  <div>
+                    <div class="font-semibold text-body-lg text-on-surface">百炼</div>
+                    <div class="flex items-center gap-xs text-label-md text-on-surface-variant">
+                      <span id="flip-dot-bailian" class="w-2 h-2 rounded-full bg-outline-variant"></span>
+                      <span id="flip-status-text-bailian">未启动</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="flex-1 flex flex-col gap-xs text-label-md">
+                  <div class="flex justify-between"><span class="text-on-surface-variant">Token 余额</span><span id="flip-token-bailian" class="text-on-surface font-mono-data">--</span></div>
+                  <div class="flex justify-between"><span class="text-on-surface-variant">剩余天数</span><span id="flip-days-bailian" class="text-on-surface font-mono-data">--</span></div>
+                  <div class="flex justify-between"><span class="text-on-surface-variant">最近活动</span><span id="flip-activity-bailian" class="text-on-surface font-mono-data">--</span></div>
+                </div>
+                <div class="text-label-md text-outline-variant text-center mt-auto">点击翻转查看操作</div>
+              </div>
+              <div class="flip-card-back bg-surface-container border border-outline-variant">
+                <div class="font-semibold text-on-surface mb-md">百炼 操作</div>
+                <div class="flex-1 flex flex-col gap-sm">
+                  <button class="flip-action-btn" data-action="launch" data-provider="bailian"><span class="material-symbols-outlined text-[16px]">rocket_launch</span> 启动浏览器</button>
+                  <button class="flip-action-btn" data-action="ram-login" data-provider="bailian"><span class="material-symbols-outlined text-[16px]">login</span> RAM 子账号登录</button>
+                  <button class="flip-action-btn" data-action="open-viewer" data-provider="bailian"><span class="material-symbols-outlined text-[16px]">visibility</span> 查看画面</button>
+                  <button class="flip-action-btn" data-action="capture" data-provider="bailian"><span class="material-symbols-outlined text-[16px]">photo_camera</span> 立即采集</button>
+                  <button class="flip-action-btn" data-action="close" data-provider="bailian"><span class="material-symbols-outlined text-[16px]">close</span> 关闭浏览器</button>
+                </div>
+                <div class="text-label-md text-outline-variant text-center mt-auto">点击翻转返回</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Browser Viewer (embedded in platform page) -->
+        <section class="mt-lg">
+          <h2 class="text-headline-sm font-headline-sm text-on-surface mb-md">浏览器画面</h2>
+          <div class="flex gap-unit bg-surface-container-low p-sm border border-outline-variant rounded-t-lg">
+            <button class="browser-tab active px-md py-sm rounded text-label-md font-label-md cursor-pointer bg-transparent border-none" data-provider="codebuddy"><span id="tab-dot-codebuddy" class="inline-block w-2 h-2 rounded-full mr-1"></span>CodeBuddy</button>
+            <button class="browser-tab px-md py-sm rounded text-label-md font-label-md text-on-surface-variant cursor-pointer bg-transparent border-none" data-provider="glm"><span id="tab-dot-glm" class="inline-block w-2 h-2 rounded-full mr-1"></span>GLM</button>
+            <button class="browser-tab px-md py-sm rounded text-label-md font-label-md text-on-surface-variant cursor-pointer bg-transparent border-none" data-provider="bailian"><span id="tab-dot-bailian" class="inline-block w-2 h-2 rounded-full mr-1"></span>百炼</button>
+          </div>
+          <div class="border border-t-0 border-outline-variant rounded-b-lg overflow-hidden">
+            <!-- CodeBuddy pane -->
+            <div class="browser-tab-pane active" data-provider="codebuddy">
+              <div class="inner-page-tabs flex items-center gap-unit p-sm bg-surface-container-low border-b border-outline-variant" data-provider="codebuddy">
+                <button class="inner-page-tab active px-sm py-xs rounded text-label-md cursor-pointer bg-transparent border-none" data-provider="codebuddy" data-page="main"><span class="page-dot"></span> <span class="page-title">Usage</span></button>
+                <button class="inner-page-add w-6 h-6 flex items-center justify-center rounded text-on-surface-variant cursor-pointer bg-transparent border-none" data-provider="codebuddy">+</button>
+              </div>
+              <div class="browser-toolbar hidden items-center gap-sm p-sm bg-surface-container border-b border-outline-variant" data-provider="codebuddy">
+                <button class="browser-back px-sm py-xs bg-transparent border border-outline-variant rounded text-on-surface-variant cursor-pointer text-label-md" data-provider="codebuddy">&#x25c0;</button>
+                <button class="browser-forward px-sm py-xs bg-transparent border border-outline-variant rounded text-on-surface-variant cursor-pointer text-label-md" data-provider="codebuddy">&#x25b6;</button>
+                <button class="browser-refresh px-sm py-xs bg-transparent border border-outline-variant rounded text-on-surface-variant cursor-pointer text-label-md" data-provider="codebuddy">&#x21bb;</button>
+                <input class="browser-url-bar flex-1 px-sm py-xs bg-surface-container-lowest border border-outline-variant rounded text-on-surface text-label-md" data-provider="codebuddy" type="text" value="https://www.codebuddy.ai/enterprise/usage"/>
+                <button class="browser-goto px-sm py-xs bg-transparent border border-outline-variant rounded text-on-surface-variant cursor-pointer text-label-md" data-provider="codebuddy">Go</button>
+                <button class="browser-fullscreen px-sm py-xs bg-transparent border border-outline-variant rounded text-on-surface-variant cursor-pointer text-label-md" data-provider="codebuddy">&#x26F6;</button>
+                <button class="browser-minimize px-sm py-xs bg-transparent border border-outline-variant rounded text-on-surface-variant cursor-pointer text-label-md" data-provider="codebuddy" title="收起画面（节省资源）">&#x2212;</button>
+              </div>
+              <div class="browser-canvas-wrapper relative bg-surface-dim hidden" data-provider="codebuddy">
+                <canvas class="browser-canvas" data-provider="codebuddy" width="1280" height="720"></canvas>
+                <div class="browser-canvas-overlay" data-provider="codebuddy"><div class="spinner"></div><span class="browser-overlay-text text-on-surface-variant text-body-md mt-sm" data-provider="codebuddy">正在连接浏览器画面...</span></div>
+              </div>
+              <div class="browser-minimized-bar hidden items-center justify-center gap-md p-lg bg-surface-container-low text-on-surface-variant" data-provider="codebuddy">
+                <span class="material-symbols-outlined text-[20px]">pause_circle</span>
+                <span class="text-body-md">画面已收起（节省资源）</span>
+                <button class="browser-restore px-md py-xs bg-primary text-on-primary border-none rounded cursor-pointer text-label-md">展开画面</button>
+              </div>
+              <div class="browser-launch-prompt p-xl text-center text-on-surface-variant" data-provider="codebuddy">
+                <span class="material-symbols-outlined text-[48px] text-outline-variant block mb-sm">language</span>
+                <p class="text-body-md">浏览器未启动</p>
+                <button class="btn-quick-launch mt-md px-lg py-sm bg-primary text-on-primary border-none rounded cursor-pointer font-label-md text-label-md" data-provider="codebuddy">启动浏览器</button>
+              </div>
+              <div class="browser-status-bar hidden items-center justify-between px-sm py-xs bg-surface-container-low border-t border-outline-variant text-label-md text-outline-variant" data-provider="codebuddy">
+                <div class="flex items-center gap-xs"><span class="dot inactive browser-status-dot w-1.5 h-1.5 rounded-full" data-provider="codebuddy"></span><span class="browser-status-text" data-provider="codebuddy">未连接</span></div>
+                <span>1280 x 720</span>
+              </div>
+            </div>
+            <!-- GLM pane -->
+            <div class="browser-tab-pane" data-provider="glm">
+              <div class="inner-page-tabs flex items-center gap-unit p-sm bg-surface-container-low border-b border-outline-variant" data-provider="glm">
+                <button class="inner-page-tab active px-sm py-xs rounded text-label-md cursor-pointer bg-transparent border-none" data-provider="glm" data-page="main"><span class="page-dot"></span> <span class="page-title">GLM</span></button>
+                <button class="inner-page-add w-6 h-6 flex items-center justify-center rounded text-on-surface-variant cursor-pointer bg-transparent border-none" data-provider="glm">+</button>
+              </div>
+              <div class="browser-toolbar hidden items-center gap-sm p-sm bg-surface-container border-b border-outline-variant" data-provider="glm">
+                <button class="browser-back px-sm py-xs bg-transparent border border-outline-variant rounded text-on-surface-variant cursor-pointer text-label-md" data-provider="glm">&#x25c0;</button>
+                <button class="browser-forward px-sm py-xs bg-transparent border border-outline-variant rounded text-on-surface-variant cursor-pointer text-label-md" data-provider="glm">&#x25b6;</button>
+                <button class="browser-refresh px-sm py-xs bg-transparent border border-outline-variant rounded text-on-surface-variant cursor-pointer text-label-md" data-provider="glm">&#x21bb;</button>
+                <input class="browser-url-bar flex-1 px-sm py-xs bg-surface-container-lowest border border-outline-variant rounded text-on-surface text-label-md" data-provider="glm" type="text" value="https://open.bigmodel.cn/"/>
+                <button class="browser-goto px-sm py-xs bg-transparent border border-outline-variant rounded text-on-surface-variant cursor-pointer text-label-md" data-provider="glm">Go</button>
+                <button class="browser-fullscreen px-sm py-xs bg-transparent border border-outline-variant rounded text-on-surface-variant cursor-pointer text-label-md" data-provider="glm">&#x26F6;</button>
+                <button class="browser-minimize px-sm py-xs bg-transparent border border-outline-variant rounded text-on-surface-variant cursor-pointer text-label-md" data-provider="glm" title="收起画面（节省资源）">&#x2212;</button>
+              </div>
+              <div class="browser-canvas-wrapper relative bg-surface-dim hidden" data-provider="glm">
+                <canvas class="browser-canvas" data-provider="glm" width="1280" height="720"></canvas>
+                <div class="browser-canvas-overlay" data-provider="glm"><div class="spinner"></div><span class="browser-overlay-text text-on-surface-variant text-body-md mt-sm" data-provider="glm">正在连接浏览器画面...</span></div>
+              </div>
+              <div class="browser-minimized-bar hidden items-center justify-center gap-md p-lg bg-surface-container-low text-on-surface-variant" data-provider="glm">
+                <span class="material-symbols-outlined text-[20px]">pause_circle</span>
+                <span class="text-body-md">画面已收起（节省资源）</span>
+                <button class="browser-restore px-md py-xs bg-primary text-on-primary border-none rounded cursor-pointer text-label-md">展开画面</button>
+              </div>
+              <div class="browser-launch-prompt p-xl text-center text-on-surface-variant" data-provider="glm">
+                <span class="material-symbols-outlined text-[48px] text-outline-variant block mb-sm">language</span>
+                <p class="text-body-md">浏览器未启动</p>
+                <button class="btn-quick-launch mt-md px-lg py-sm bg-primary text-on-primary border-none rounded cursor-pointer font-label-md text-label-md" data-provider="glm">启动浏览器</button>
+              </div>
+              <div class="browser-status-bar hidden items-center justify-between px-sm py-xs bg-surface-container-low border-t border-outline-variant text-label-md text-outline-variant" data-provider="glm">
+                <div class="flex items-center gap-xs"><span class="dot inactive browser-status-dot w-1.5 h-1.5 rounded-full" data-provider="glm"></span><span class="browser-status-text" data-provider="glm">未连接</span></div>
+                <span>1280 x 720</span>
+              </div>
+            </div>
+            <!-- Bailian pane -->
+            <div class="browser-tab-pane" data-provider="bailian">
+              <div class="inner-page-tabs flex items-center gap-unit p-sm bg-surface-container-low border-b border-outline-variant" data-provider="bailian">
+                <button class="inner-page-tab active px-sm py-xs rounded text-label-md cursor-pointer bg-transparent border-none" data-provider="bailian" data-page="main"><span class="page-dot"></span> <span class="page-title">Token Plan</span></button>
+                <button class="inner-page-tab px-sm py-xs rounded text-label-md cursor-pointer bg-transparent border-none" data-provider="bailian" data-page="coding-plan"><span class="page-dot"></span> <span class="page-title">Coding Plan</span></button>
+                <button class="inner-page-tab px-sm py-xs rounded text-label-md cursor-pointer bg-transparent border-none" data-provider="bailian" data-page="ram-login"><span class="page-dot"></span> <span class="page-title">RAM 登录</span></button>
+                <button class="inner-page-add w-6 h-6 flex items-center justify-center rounded text-on-surface-variant cursor-pointer bg-transparent border-none" data-provider="bailian">+</button>
+              </div>
+              <div class="browser-toolbar hidden items-center gap-sm p-sm bg-surface-container border-b border-outline-variant" data-provider="bailian">
+                <button class="browser-back px-sm py-xs bg-transparent border border-outline-variant rounded text-on-surface-variant cursor-pointer text-label-md" data-provider="bailian">&#x25c0;</button>
+                <button class="browser-forward px-sm py-xs bg-transparent border border-outline-variant rounded text-on-surface-variant cursor-pointer text-label-md" data-provider="bailian">&#x25b6;</button>
+                <button class="browser-refresh px-sm py-xs bg-transparent border border-outline-variant rounded text-on-surface-variant cursor-pointer text-label-md" data-provider="bailian">&#x21bb;</button>
+                <input class="browser-url-bar flex-1 px-sm py-xs bg-surface-container-lowest border border-outline-variant rounded text-on-surface text-label-md" data-provider="bailian" type="text" value="https://bailian.console.aliyun.com/"/>
+                <button class="browser-goto px-sm py-xs bg-transparent border border-outline-variant rounded text-on-surface-variant cursor-pointer text-label-md" data-provider="bailian">Go</button>
+                <button class="browser-fullscreen px-sm py-xs bg-transparent border border-outline-variant rounded text-on-surface-variant cursor-pointer text-label-md" data-provider="bailian">&#x26F6;</button>
+                <button class="browser-minimize px-sm py-xs bg-transparent border border-outline-variant rounded text-on-surface-variant cursor-pointer text-label-md" data-provider="bailian" title="收起画面（节省资源）">&#x2212;</button>
+              </div>
+              <div class="browser-canvas-wrapper relative bg-surface-dim hidden" data-provider="bailian">
+                <canvas class="browser-canvas" data-provider="bailian" width="1280" height="720"></canvas>
+                <div class="browser-canvas-overlay" data-provider="bailian"><div class="spinner"></div><span class="browser-overlay-text text-on-surface-variant text-body-md mt-sm" data-provider="bailian">正在连接浏览器画面...</span></div>
+              </div>
+              <div class="browser-minimized-bar hidden items-center justify-center gap-md p-lg bg-surface-container-low text-on-surface-variant" data-provider="bailian">
+                <span class="material-symbols-outlined text-[20px]">pause_circle</span>
+                <span class="text-body-md">画面已收起（节省资源）</span>
+                <button class="browser-restore px-md py-xs bg-primary text-on-primary border-none rounded cursor-pointer text-label-md">展开画面</button>
+              </div>
+              <div class="browser-launch-prompt p-xl text-center text-on-surface-variant" data-provider="bailian">
+                <span class="material-symbols-outlined text-[48px] text-outline-variant block mb-sm">language</span>
+                <p class="text-body-md">浏览器未启动</p>
+                <button class="btn-quick-launch mt-md px-lg py-sm bg-primary text-on-primary border-none rounded cursor-pointer font-label-md text-label-md" data-provider="bailian">启动浏览器</button>
+              </div>
+              <div class="browser-status-bar hidden items-center justify-between px-sm py-xs bg-surface-container-low border-t border-outline-variant text-label-md text-outline-variant" data-provider="bailian">
+                <div class="flex items-center gap-xs"><span class="dot inactive browser-status-dot w-1.5 h-1.5 rounded-full" data-provider="bailian"></span><span class="browser-status-text" data-provider="bailian">未连接</span></div>
+                <span>1280 x 720</span>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div><!-- end page-platform -->
+
+      <!-- ==================== HISTORY PAGE ==================== -->
+      <div id="page-history" class="page">
+        <h2 class="text-headline-sm font-headline-sm text-on-surface mb-md">采集记录</h2>
+
+        <!-- Platform Tabs -->
+        <div class="flex gap-unit mb-md">
+          <button class="history-tab active px-md py-sm rounded text-label-md font-label-md bg-primary text-on-primary cursor-pointer" data-platform="codebuddy">CodeBuddy</button>
+          <button class="history-tab px-md py-sm rounded text-label-md font-label-md bg-transparent border border-outline-variant text-on-surface-variant cursor-pointer" data-platform="glm">GLM</button>
+          <button class="history-tab px-md py-sm rounded text-label-md font-label-md bg-transparent border border-outline-variant text-on-surface-variant cursor-pointer" data-platform="bailian">百炼</button>
+        </div>
+
+        <!-- CodeBuddy History Table -->
+        <div id="history-codebuddy" class="history-table">
+          <div class="bg-surface-container rounded-lg border border-outline-variant overflow-hidden">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-outline-variant bg-surface-container-low">
+                  <th class="py-sm px-md text-label-md font-label-md text-on-surface-variant font-normal">采集时间</th>
+                  <th class="py-sm px-md text-label-md font-label-md text-on-surface-variant font-normal">企业</th>
+                  <th class="py-sm px-md text-label-md font-label-md text-on-surface-variant font-normal">总配额</th>
+                  <th class="py-sm px-md text-label-md font-label-md text-on-surface-variant font-normal">已用</th>
+                  <th class="py-sm px-md text-label-md font-label-md text-on-surface-variant font-normal">剩余</th>
+                  <th class="py-sm px-md text-label-md font-label-md text-on-surface-variant font-normal">加速包剩余</th>
+                </tr>
+              </thead>
+              <tbody id="history-tbody" class="font-mono-data text-mono-data"></tbody>
+            </table>
+          </div>
+          <div id="history-pagination" class="flex items-center justify-center gap-unit p-md"></div>
+        </div>
+
+        <!-- GLM History Table -->
+        <div id="history-glm" class="history-table" style="display:none">
+          <div class="bg-surface-container rounded-lg border border-outline-variant overflow-hidden">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-outline-variant bg-surface-container-low">
+                  <th class="py-sm px-md text-label-md font-label-md text-on-surface-variant font-normal">采集时间</th>
+                  <th class="py-sm px-md text-label-md font-label-md text-on-surface-variant font-normal">账号</th>
+                  <th class="py-sm px-md text-label-md font-label-md text-on-surface-variant font-normal">5h用量%</th>
+                  <th class="py-sm px-md text-label-md font-label-md text-on-surface-variant font-normal">周用量%</th>
+                  <th class="py-sm px-md text-label-md font-label-md text-on-surface-variant font-normal">MCP用量%</th>
+                </tr>
+              </thead>
+              <tbody id="glm-history-tbody" class="font-mono-data text-mono-data"></tbody>
+            </table>
+          </div>
+          <div id="glm-history-pagination" class="flex items-center justify-center gap-unit p-md"></div>
+        </div>
+
+        <!-- Bailian History Table -->
+        <div id="history-bailian" class="history-table" style="display:none">
+          <div class="bg-surface-container rounded-lg border border-outline-variant overflow-hidden overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-outline-variant bg-surface-container-low">
+                  <th class="py-sm px-md text-label-md font-label-md text-on-surface-variant font-normal">采集时间</th>
+                  <th class="py-sm px-md text-label-md font-label-md text-on-surface-variant font-normal">Token总额</th>
+                  <th class="py-sm px-md text-label-md font-label-md text-on-surface-variant font-normal">Token余额</th>
+                  <th class="py-sm px-md text-label-md font-label-md text-on-surface-variant font-normal">附加包余额</th>
+                  <th class="py-sm px-md text-label-md font-label-md text-on-surface-variant font-normal">CP 5h用量%</th>
+                  <th class="py-sm px-md text-label-md font-label-md text-on-surface-variant font-normal">CP 周用量%</th>
+                  <th class="py-sm px-md text-label-md font-label-md text-on-surface-variant font-normal">CP 月用量%</th>
+                  <th class="py-sm px-md text-label-md font-label-md text-on-surface-variant font-normal">CP剩余天数</th>
+                  <th class="py-sm px-md text-label-md font-label-md text-on-surface-variant font-normal">订阅剩余天数</th>
+                </tr>
+              </thead>
+              <tbody id="bailian-history-tbody" class="font-mono-data text-mono-data"></tbody>
+            </table>
+          </div>
+          <div id="bailian-history-pagination" class="flex items-center justify-center gap-unit p-md"></div>
+        </div>
+      </div><!-- end page-history -->
+
+      <!-- ==================== MEMBERS PAGE ==================== -->
+      <div id="page-members" class="page">
+        <h2 class="text-headline-sm font-headline-sm text-on-surface mb-md">成员用量</h2>
+        <div class="bg-surface-container rounded-lg border border-outline-variant overflow-hidden">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-outline-variant bg-surface-container-low">
+                <th class="py-sm px-md text-label-md font-label-md text-on-surface-variant font-normal">成员</th>
+                <th class="py-sm px-md text-label-md font-label-md text-on-surface-variant font-normal">邮箱</th>
+                <th class="py-sm px-md text-label-md font-label-md text-on-surface-variant font-normal">已用</th>
+                <th class="py-sm px-md text-label-md font-label-md text-on-surface-variant font-normal">限额</th>
+                <th class="py-sm px-md text-label-md font-label-md text-on-surface-variant font-normal">剩余</th>
+                <th class="py-sm px-md text-label-md font-label-md text-on-surface-variant font-normal">用量</th>
+              </tr>
+            </thead>
+            <tbody id="members-tbody" class="font-mono-data text-mono-data"></tbody>
+          </table>
+        </div>
+      </div><!-- end page-members -->
+
+      <!-- ==================== SETTINGS PAGE ==================== -->
+      <div id="page-settings" class="page">
+        <h2 class="text-headline-sm font-headline-sm text-on-surface mb-md">系统设置</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-lg">
+          <!-- GLM Config -->
+          <div class="bg-surface-container rounded-lg border border-outline-variant p-lg">
+            <h3 class="text-body-lg font-body-lg font-semibold text-on-surface mb-md flex items-center gap-sm">
+              <span class="material-symbols-outlined text-tertiary">smart_toy</span> GLM API Key 配置
+            </h3>
+            <div class="flex flex-col gap-md">
+              <div class="acc-field">
+                <label class="block text-label-md text-on-surface-variant mb-xs">Auth Token <span id="glm-token-status" class="text-outline ml-1"></span></label>
+                <input id="glm-auth-token" type="password" class="w-full px-sm py-sm bg-surface-container-lowest border border-outline-variant rounded text-on-surface text-body-md" style="outline:none;" placeholder="粘贴 GLM Auth Token"/>
+              </div>
+            </div>
+            <div class="mt-md flex justify-end">
+              <button id="glm-config-save" class="px-lg py-sm bg-primary text-on-primary border-none rounded cursor-pointer font-label-md text-label-md hover:bg-primary-container transition-colors">保存配置</button>
+            </div>
+          </div>
+          <!-- General Settings -->
+          <div class="bg-surface-container rounded-lg border border-outline-variant p-lg">
+            <h3 class="text-body-lg font-body-lg font-semibold text-on-surface mb-md flex items-center gap-sm">
+              <span class="material-symbols-outlined text-primary">tune</span> 采集设置
+            </h3>
+            <div class="flex flex-col gap-md">
+              <div class="flex justify-between items-center">
+                <span class="text-body-md text-on-surface-variant">自动采集间隔</span>
+                <div class="flex items-center gap-sm">
+                  <input id="setting-capture-interval" type="number" min="5" max="3600" value="15" class="w-20 px-sm py-xs bg-surface-container-lowest border border-outline-variant rounded text-on-surface text-label-md text-right" style="outline:none;"/>
+                  <span class="text-label-md text-on-surface-variant">秒</span>
+                </div>
+              </div>
+              <div class="flex justify-between items-center">
+                <span class="text-body-md text-on-surface-variant">浏览器模式</span>
+                <select id="setting-browser-mode" class="px-sm py-xs bg-surface-container-lowest border border-outline-variant rounded text-on-surface text-label-md" style="outline:none;">
+                  <option value="headless">Headless (无界面)</option>
+                  <option value="headed">有界面</option>
+                </select>
+              </div>
+              <div class="flex justify-between items-center">
+                <span class="text-body-md text-on-surface-variant">数据保留</span>
+                <div class="flex items-center gap-sm">
+                  <input id="setting-data-retention" type="number" min="7" max="365" value="90" class="w-20 px-sm py-xs bg-surface-container-lowest border border-outline-variant rounded text-on-surface text-label-md text-right" style="outline:none;"/>
+                  <span class="text-label-md text-on-surface-variant">天</span>
+                </div>
+              </div>
+            </div>
+            <div class="mt-md flex justify-end">
+              <button id="settings-save" class="px-lg py-sm bg-primary text-on-primary border-none rounded cursor-pointer font-label-md text-label-md hover:bg-primary-container transition-colors">保存设置</button>
+            </div>
+          </div>
+        </div>
+      </div><!-- end page-settings -->
+
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="fixed bottom-0 ml-[280px] w-[calc(100%-280px)] h-10 bg-surface-container-lowest border-t border-outline-variant flex justify-between items-center px-lg z-40">
+    <span class="text-label-md font-label-md text-on-surface-variant">Connection Status: <span id="footer-status" class="text-primary">Stable</span></span>
+    <div class="flex items-center gap-lg">
+      <span class="text-label-md font-label-md text-on-surface-variant">API Status: Operational</span>
+      <span class="text-label-md font-label-md text-on-surface-variant">v2.4.0</span>
+    </div>
+  </footer>
+
+</div><!-- end app-shell -->
+
+<script src="/assets/app.js?v=20260530f"></script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Environment
+.env
+.venv/
+venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Logs
+logs/
+
+# Database
+data/*.db
+data/.jwt_secret
+
+# Storage - runtime data
+storage/profiles/
+storage/cookies/
+storage/sessions/
+storage/raw/*.json
+storage/reports/*.json
+
+# Storage - configs with secrets (keep templates)
+storage/configs/codebuddy_enterprise_config.json
+storage/configs/glm_coding_plan_config.json
+storage/configs/bailian_config.json
+storage/configs/app_settings.json

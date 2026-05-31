@@ -1,0 +1,8 @@
+playwright
+fastapi
+uvicorn
+pydantic
+python-dotenv
+httpx
+cryptography
+PyJWT

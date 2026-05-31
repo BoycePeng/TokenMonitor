@@ -1,0 +1,43 @@
+{
+  "platform": "glm_coding_plan",
+  "base_url": "https://open.bigmodel.cn",
+  "description": "GLM Coding Plan 用量监控配置",
+  "accounts": [
+    {
+      "account_id": "account_1",
+      "account_label": "GLM账号1",
+      "auth_token_env": "GLM_AUTH_TOKEN_1"
+    }
+  ],
+  "endpoints": {
+    "model_usage": {
+      "path": "/api/monitor/usage/model-usage",
+      "method": "GET",
+      "params": {
+        "startTime": "auto_yesterday",
+        "endTime": "auto_now"
+      },
+      "description": "模型调用量（近24h）"
+    },
+    "tool_usage": {
+      "path": "/api/monitor/usage/tool-usage",
+      "method": "GET",
+      "params": {
+        "startTime": "auto_yesterday",
+        "endTime": "auto_now"
+      },
+      "description": "工具调用量（近24h）"
+    },
+    "quota_limit": {
+      "path": "/api/monitor/usage/quota/limit",
+      "method": "GET",
+      "params": {},
+      "description": "配额上限与已用百分比"
+    }
+  },
+  "capture_settings": {
+    "max_concurrent": 5,
+    "timeout_seconds": 30,
+    "retry_count": 2
+  }
+}

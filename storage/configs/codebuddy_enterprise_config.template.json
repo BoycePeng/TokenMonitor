@@ -1,0 +1,47 @@
+{
+  "platform": "codebuddy_enterprise",
+  "target_url": "https://www.codebuddy.cn/admin/usage/subscription",
+  "profile_dir": "storage/profiles/codebuddy_enterprise",
+  "enterprise_id": "<YOUR_ENTERPRISE_ID>",
+  "endpoints": {
+    "enterprise_info": {
+      "pattern": "/console/enterprises/<ENTERPRISE_ID>/info",
+      "field_mapping": {
+        "enterprise_name": "data.enterpriseName",
+        "enterprise_type": "data.enterpriseType",
+        "enterprise_created_at": "data.enterpriseCreatedAt"
+      }
+    },
+    "license": {
+      "pattern": "/console/enterprises/<ENTERPRISE_ID>/license",
+      "field_mapping": {
+        "seat_size": "data.seatSize",
+        "seat_used": "data.seatUsed",
+        "plugin_enabled_num": "data.pluginEnabledNum",
+        "license_expire_at": "data.licenseExpireAt"
+      }
+    },
+    "usage_overview": {
+      "pattern": "/usage/member/overview",
+      "field_mapping": {
+        "total_license": "data.license.totalLicense",
+        "used_license": "data.license.usedLicense",
+        "remaining_license": "data.license.remainingLicense",
+        "license_expiration_date": "data.license.expirationDate",
+        "total_quota": "data.monthlyQuota.totalQuota",
+        "used_quota": "data.monthlyQuota.usedQuota",
+        "remaining_quota": "data.monthlyQuota.remainingQuota",
+        "quota_reset_time": "data.monthlyQuota.resetTime",
+        "quota_per_license": "data.monthlyQuota.quotaPerLicense",
+        "boost_total": "data.boostPackage.totalPackage",
+        "boost_used": "data.boostPackage.usedPackage",
+        "boost_remaining": "data.boostPackage.remainingPackage",
+        "cycle_start_time": "data.cycleStartTime",
+        "cycle_end_time": "data.cycleEndTime",
+        "limit_cycle_start": "data.limitCycleStartTime",
+        "limit_cycle_end": "data.limitCycleEndTime",
+        "renew_flag": "data.renewFlag"
+      }
+    }
+  }
+}
